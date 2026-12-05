@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDU.TEC · Plataforma de Asesorías</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand" onclick="go('inicio')">
+        <span class="dot"></span><span class="edu">EDU</span><span class="tec">.TEC</span>
+      </div>
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <nav id="mainNav">
+        <a data-p="inicio" class="active" onclick="go('inicio')">Inicio</a>
+        <a data-p="materias" onclick="go('materias')">Materias</a>
+        <a data-p="asesores" onclick="go('asesores')">Asesores</a>
+        <a data-p="clases" onclick="go('clases')" id="navClases">Mis clases</a>
+        <a data-p="panel-maestro" onclick="go('panel-maestro')" id="navMaestro" style="display:none">Panel Maestro</a>
+        <a data-p="panel-admin" onclick="go('panel-admin')" id="navAdmin" style="display:none">Admin</a>
+        <a data-p="encuesta" onclick="go('encuesta')">Encuesta</a>
+        <a data-p="mercado" onclick="go('mercado')">Competencia</a>
+        <a class="btn-login" id="authBtn" onclick="handleAuthBtn()">Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- INICIO -->
+  <section class="page on" id="inicio">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <span class="kicker">✨ Asesorías en línea · Nivel medio superior</span>
+          <h1>Tu duda, resuelta <span>ahorita mismo.</span></h1>
+          <p class="lead">Asesores verificados, horarios que se adaptan a tu tarde y explicaciones para <b>tu</b> ejercicio exacto. Empieza con matemáticas y pronto llegan física y química.</p>
+          <div class="cta">
+            <button class="btn btn-main" onclick="go('asesores')">Reservar una asesoría →</button>
+            <button class="btn btn-ghost" onclick="openAuthModal('register')">Crear cuenta</button>
+          </div>
+        </div>
+        <div class="logo-card">
+          <img src="logo-edutec.jpg" alt="Logo EDU.TEC" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="logo-fallback"><b>EDU.TEC</b><span>Asesorías Académicas</span></div>
+          <div class="badge b-a">Matemáticas 🔥</div>
+          <div class="badge b-b">Tutores verificados 🎓</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>16–22</b><span>horario de mayor demanda</span></div>
+        <div class="stat"><b>24/7</b><span>agenda flexible</span></div>
+        <div class="stat"><b>$ bajo</b><span>paquetes accesibles</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATERIAS -->
+  <section class="page" id="materias">
+    <div class="wrap">
+      <h2 class="sec-title">Elige tu materia</h2>
+      <p class="sec-sub">Enfocados en lo que más reprueba la prepa. Haz clic en una materia activa para ver a sus asesores disponibles.</p>
+      <div class="grid" id="materiasGrid"></div>
+    </div>
+  </section>
+
+  <!-- ASESORES -->
+  <section class="page" id="asesores">
+    <div class="wrap">
+      <div class="section-header">
+        <div>
+          <h2 class="sec-title">Asesores verificados</h2>
+          <p class="sec-sub" style="margin-bottom:0">Solo mostramos maestros aprobados por EDU.TEC con horarios abiertos.</p>
+        </div>
+        <select id="filtroMateria" onchange="renderTutors()" style="width:auto;min-width:200px">
+          <option value="all">Todas las materias</option>
+        </select>
+      </div>
+      <div class="grid" id="tutorGrid"></div>
+    </div>
+  </section>
+
+  <!-- MIS CLASES -->
+  <section class="page" id="clases">
+    <div class="wrap">
+      <h2 class="sec-title" id="clasesTitulo">Mis clases</h2>
+      <p class="sec-sub" id="clasesSub">Aquí aparecen tus reservas confirmadas y el enlace directo a la sala de videollamada.</p>
+      <div id="classList"></div>
+    </div>
+  </section>
+
+  <!-- PANEL MAESTRO -->
+  <section class="page" id="panel-maestro">
+    <div class="wrap">
+      <div class="section-header">
+        <div>
+          <h2 class="sec-title">Panel del Maestro</h2>
+          <p class="sec-sub" style="margin-bottom:0">Configura tu perfil, sube tu constancia para verificación y publica tus horarios.</p>
+        </div>
+        <div id="estadoVerificacion"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>1. Perfil y Verificación</h3>
+          <p style="margin-bottom:14px">Sube tu kárdex, historial académico o constancia (PDF/imagen) para que el equipo apruebe tu perfil.</p>
+
+          <label>Materia que impartes</label>
+          <select id="mMateria"></select>
+
+          <label>Tarifa por hora ($ MXN)</label>
+          <input id="mTarifa" type="number" min="50" step="10" placeholder="150">
+
+          <label>Biografía corta</label>
+          <textarea id="mBio" rows="3" placeholder="Ej. Estudiante de Ingeniería, especialista en álgebra y cálculo..."></textarea>
+
+          <button class="btn btn-main full" onclick="guardarPerfilMaestro()">Guardar datos del perfil</button>
+
+          <hr class="divider">
+
+          <label>Documento de verificación (PDF, JPG o PNG)</label>
+          <input type="file" id="mDocFile" accept=".pdf,image/*">
+          <button class="btn btn-ghost full" id="btnSubirDoc" onclick="subirDocumentoMaestro()">Subir documento a revisión</button>
+          <p class="note" id="docStatusText"></p>
+        </div>
+
+        <div class="card">
+          <h3>2. Mis horarios disponibles</h3>
+          <p style="margin-bottom:14px">Agrega las fechas y horas en las que puedes dar asesoría. Los ocupados se bloquean solos.</p>
+
+          <div class="date-time-grid">
+            <div>
+              <label>Fecha</label>
+              <input type="date" id="hFecha">
+            </div>
+            <div>
+              <label>Hora de inicio</label>
+              <input type="time" id="hHora" step="3600">
+            </div>
+          </div>
+          <button class="btn btn-main full" onclick="agregarHorario()">+ Publicar horario</button>
+
+          <div id="listaHorariosMaestro" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL ADMIN -->
+  <section class="page" id="panel-admin">
+    <div class="wrap">
+      <h2 class="sec-title">Panel de Administración</h2>
+      <p class="sec-sub">Revisa documentos de aspirantes a maestro y activa sus cuentas en la plataforma.</p>
+      <div id="listaAdminMaestros"></div>
+    </div>
+  </section>
+
+  <!-- ENCUESTA -->
+  <section class="page" id="encuesta">
+    <div class="wrap">
+      <h2 class="sec-title" style="text-align:center">Cuéntanos qué necesitas</h2>
+      <p class="sec-sub" style="text-align:center;margin-inline:auto">Tus respuestas nos ayudan a mejorar EDU.TEC. Solo toma 30 segundos.</p>
+      <div class="survey">
+        <div class="progress"><i id="prog"></i></div>
+        <div id="surveyBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETENCIA -->
+  <section class="page" id="mercado">
+    <div class="wrap">
+      <h2 class="sec-title">¿Por qué EDU.TEC?</h2>
+      <p class="sec-sub">Nos ubicamos entre el tutor presencial caro y el video gratis que no responde tu duda.</p>
+      <div class="compare">
+        <table>
+          <tr><th>Criterio</th><th>Tutor presencial</th><th>YouTube / TikTok</th><th>EDU.TEC</th></tr>
+          <tr><td>Costo</td><td>Alto</td><td>Gratis</td><td class="us">Accesible</td></tr>
+          <tr><td>Horarios</td><td>Rígidos</td><td>Libres</td><td class="us">Flexibles</td></tr>
+          <tr><td>Resuelve tu ejercicio exacto</td><td>Sí</td><td>No</td><td class="us">Sí</td></tr>
+          <tr><td>Interacción en tiempo real</td><td>Sí</td><td>No</td><td class="us">Sí (video + pizarra)</td></tr>
+          <tr><td>Traslado</td><td>Necesario</td><td>No</td><td class="us">No</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 EDU.TEC · Plataforma de asesorías académicas en línea · Ixtapaluca, Edo. de México<br>
+    <a onclick="document.getElementById('privModal').classList.add('on')">Aviso de Privacidad y Protección de Datos</a>
+  </footer>
+
+  <!-- MODAL RESERVA -->
+  <div class="modal" id="bookModal">
+    <div class="sheet">
+      <button class="x" onclick="closeM('bookModal')">×</button>
+      <h3 id="bkTitle">Reservar asesoría</h3>
+      <p class="sec-sub" style="margin:4px 0 12px" id="bkSub"></p>
+      <label>Selecciona un horario disponible</label>
+      <div class="chips" id="bkSlots"></div>
+      <button class="btn btn-main full" id="btnConfirmBook" onclick="confirmBook()">Confirmar reserva</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN / REGISTRO -->
+  <div class="modal" id="loginModal">
+    <div class="sheet">
+      <button class="x" onclick="closeM('loginModal')">×</button>
+      <h3>Bienvenido a EDU.TEC</h3>
+      <div class="tabs">
+        <button class="tab on" id="tabLogin" onclick="switchAuthTab('login')">Iniciar sesión</button>
+        <button class="tab" id="tabReg" onclick="switchAuthTab('register')">Crear cuenta</button>
+      </div>
+
+      <div id="regFields" style="display:none">
+        <label>Nombre completo</label>
+        <input id="aName" placeholder="Ej. Emiliano Otero">
+        <label>Quiero registrarme como</label>
+        <select id="aRole">
+          <option value="alumno">Alumno (busco asesorías)</option>
+          <option value="maestro">Maestro (quiero dar asesorías)</option>
+        </select>
+      </div>
+
+      <label>Correo electrónico</label>
+      <input id="aEmail" type="email" placeholder="tu@correo.com">
+
+      <label>Contraseña (mínimo 6 caracteres)</label>
+      <input id="aPass" type="password" placeholder="••••••••">
+
+      <button class="btn btn-main full" id="btnSubmitAuth" onclick="submitAuth()">Entrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PRIVACIDAD -->
+  <div class="modal" id="privModal">
+    <div class="sheet">
+      <button class="x" onclick="closeM('privModal')">×</button>
+      <h3>Aviso de Privacidad</h3>
+      <p style="color:#c9d3f5;font-size:.92rem;line-height:1.6;margin-top:10px">
+        <b>EDU.TEC</b> recaba únicamente datos de identificación básica (nombre y correo electrónico) y, en el caso de asesores, documentación académica comprobatoria almacenada de forma privada y cifrada exclusivamente para validar su perfil.<br><br>
+        Tus datos no se comparten con terceros y puedes solicitar la eliminación de tu cuenta y documentos en cualquier momento conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- SCRIPTS EN ORDEN DE DEPENDENCIA -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/tutores.js"></script>
+  <script src="js/reservas.js"></script>
+  <script src="js/paneles.js"></script>
+  <script src="js/encuesta.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
