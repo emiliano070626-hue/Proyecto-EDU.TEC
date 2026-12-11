@@ -174,3 +174,27 @@ footer a{color:var(--lav);cursor:pointer;text-decoration:underline}
   nav{display:none;position:absolute;top:70px;left:0;right:0;background:rgba(11,31,75,.97);flex-direction:column;padding:20px;border-bottom:1px solid var(--line);align-items:flex-start}
   nav.open{display:flex}
 }
+
+/* planes en registro */
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.plan-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;cursor:pointer;transition:.2s}
+.plan-card b{font-family:'Baloo 2';font-size:1.1rem}
+.plan-card span{color:var(--gold);font-weight:800;font-size:.85rem}
+.plan-card small{color:#b9c4ea;font-size:.78rem}
+.plan-card.sel{border-color:var(--lav);background:rgba(194,166,247,.15)}
+@media(max-width:900px){.planes{grid-template-columns:1fr}}
+
+/* perfil */
+.avatar.big{width:84px;height:84px;font-size:2.2rem;flex-shrink:0}
+.perfil-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* admin */
+.admin-tabs{margin:20px 0;flex-wrap:wrap}
+.admin-tabs .tab{flex:0 0 auto}
+.sel-inline{width:auto;min-width:150px}
+.mini-form{display:grid;gap:10px;margin-top:12px}
+
+/* cursos */
+.lesson{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.lesson-body{white-space:pre-wrap;color:#d6def7;line-height:1.6;margin-top:8px}

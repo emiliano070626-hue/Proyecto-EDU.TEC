@@ -19,15 +19,18 @@
       </div>
       <button class="menu-btn" onclick="toggleMenu()">☰</button>
       <nav id="mainNav">
-        <a data-p="inicio" class="active" onclick="go('inicio')">Inicio</a>
-        <a data-p="materias" onclick="go('materias')">Materias</a>
-        <a data-p="asesores" onclick="go('asesores')">Asesores</a>
-        <a data-p="clases" onclick="go('clases')" id="navClases">Mis clases</a>
-        <a data-p="panel-maestro" onclick="go('panel-maestro')" id="navMaestro" style="display:none">Panel Maestro</a>
-        <a data-p="panel-admin" onclick="go('panel-admin')" id="navAdmin" style="display:none">Admin</a>
-        <a data-p="encuesta" onclick="go('encuesta')">Encuesta</a>
-        <a data-p="mercado" onclick="go('mercado')">Competencia</a>
-        <a class="btn-login" id="authBtn" onclick="handleAuthBtn()">Entrar</a>
+        <a data-p="inicio" class="active" data-rol="all" onclick="go('inicio')">Inicio</a>
+        <a data-p="materias" data-rol="alumno admin" onclick="go('materias')">Materias</a>
+        <a data-p="asesores" data-rol="alumno admin" onclick="go('asesores')">Asesores</a>
+        <a data-p="clases" data-rol="alumno admin" onclick="go('clases')">Clases programadas</a>
+        <a data-p="cursos" data-rol="alumno admin" onclick="go('cursos')">Cursos</a>
+        <a data-p="horarios" data-rol="maestro" onclick="go('horarios')">Horarios</a>
+        <a data-p="estudiantes" data-rol="maestro" onclick="go('estudiantes')">Estudiantes</a>
+        <a data-p="perfil" data-rol="alumno maestro admin" onclick="go('perfil')">Perfil</a>
+        <a data-p="panel-admin" data-rol="admin" onclick="go('panel-admin')">Panel Admin</a>
+        <a data-p="encuesta" data-rol="all" onclick="go('encuesta')">Encuesta</a>
+        <a data-p="mercado" data-rol="all" onclick="go('mercado')">Competencia</a>
+        <a class="btn-login" id="authBtn" data-rol="all" onclick="handleAuthBtn()">Entrar</a>
       </nav>
     </div>
   </header>
@@ -41,8 +44,9 @@
           <h1>Tu duda, resuelta <span>ahorita mismo.</span></h1>
           <p class="lead">Asesores verificados, horarios que se adaptan a tu tarde y explicaciones para <b>tu</b> ejercicio exacto. Empieza con matemáticas y pronto llegan física y química.</p>
           <div class="cta">
-            <button class="btn btn-main" onclick="go('asesores')">Reservar una asesoría →</button>
-            <button class="btn btn-ghost" onclick="openAuthModal('register')">Crear cuenta</button>
+            <button class="btn btn-main" data-rol="alumno admin" onclick="go('asesores')">Reservar una asesoría →</button>
+            <button class="btn btn-main" data-rol="guest" onclick="openAuthModal('register')">Crear cuenta →</button>
+            <button class="btn btn-ghost" data-rol="guest" onclick="openAuthModal('login')">Iniciar sesión</button>
           </div>
         </div>
         <div class="logo-card">
@@ -61,7 +65,7 @@
     </div>
   </section>
 
-  <!-- MATERIAS -->
+  <!-- MATERIAS (alumno) -->
   <section class="page" id="materias">
     <div class="wrap">
       <h2 class="sec-title">Elige tu materia</h2>
@@ -70,7 +74,7 @@
     </div>
   </section>
 
-  <!-- ASESORES -->
+  <!-- ASESORES (alumno) -->
   <section class="page" id="asesores">
     <div class="wrap">
       <div class="section-header">
@@ -86,69 +90,59 @@
     </div>
   </section>
 
-  <!-- MIS CLASES -->
+  <!-- CLASES PROGRAMADAS (alumno) -->
   <section class="page" id="clases">
     <div class="wrap">
-      <h2 class="sec-title" id="clasesTitulo">Mis clases</h2>
-      <p class="sec-sub" id="clasesSub">Aquí aparecen tus reservas confirmadas y el enlace directo a la sala de videollamada.</p>
+      <h2 class="sec-title">Clases programadas</h2>
+      <p class="sec-sub">Tus asesorías reservadas y el enlace directo a la sala de videollamada.</p>
       <div id="classList"></div>
+
+      <h2 class="sec-title" style="margin-top:40px;font-size:1.8rem">Mis cursos</h2>
+      <p class="sec-sub">Los cursos a los que te inscribiste.</p>
+      <div id="misCursosClases"></div>
     </div>
   </section>
 
-  <!-- PANEL MAESTRO -->
-  <section class="page" id="panel-maestro">
+  <!-- CURSOS (alumno) -->
+  <section class="page" id="cursos">
     <div class="wrap">
-      <div class="section-header">
-        <div>
-          <h2 class="sec-title">Panel del Maestro</h2>
-          <p class="sec-sub" style="margin-bottom:0">Configura tu perfil, sube tu constancia para verificación y publica tus horarios.</p>
+      <h2 class="sec-title">Cursos de matemáticas</h2>
+      <p class="sec-sub">Material de lectura y videos para preparatoria. Inscríbete para entrar al contenido.</p>
+      <div class="grid" id="cursosGrid"></div>
+    </div>
+  </section>
+
+  <!-- PERFIL (todos los roles con cuenta) -->
+  <section class="page" id="perfil">
+    <div class="wrap">
+      <h2 class="sec-title">Mi perfil</h2>
+      <p class="sec-sub">Tus datos y tu actividad en EDU.TEC.</p>
+      <div id="perfilBox"></div>
+    </div>
+  </section>
+
+  <!-- HORARIOS (maestro) -->
+  <section class="page" id="horarios">
+    <div class="wrap">
+      <h2 class="sec-title">Mis horarios</h2>
+      <p class="sec-sub">Agrega las fechas y horas en las que puedes dar asesoría. Los reservados se bloquean solos.</p>
+      <div class="card" style="max-width:640px">
+        <div class="date-time-grid">
+          <div><label>Fecha</label><input type="date" id="hFecha"></div>
+          <div><label>Hora de inicio</label><input type="time" id="hHora" step="3600"></div>
         </div>
-        <div id="estadoVerificacion"></div>
+        <button class="btn btn-main full" onclick="agregarHorario()">+ Publicar horario</button>
+        <div id="listaHorariosMaestro" style="margin-top:20px"></div>
       </div>
+    </div>
+  </section>
 
-      <div class="two-col">
-        <div class="card">
-          <h3>1. Perfil y Verificación</h3>
-          <p style="margin-bottom:14px">Sube tu kárdex, historial académico o constancia (PDF/imagen) para que el equipo apruebe tu perfil.</p>
-
-          <label>Materia que impartes</label>
-          <select id="mMateria"></select>
-
-          <label>Tarifa por hora ($ MXN)</label>
-          <input id="mTarifa" type="number" min="50" step="10" placeholder="150">
-
-          <label>Biografía corta</label>
-          <textarea id="mBio" rows="3" placeholder="Ej. Estudiante de Ingeniería, especialista en álgebra y cálculo..."></textarea>
-
-          <button class="btn btn-main full" onclick="guardarPerfilMaestro()">Guardar datos del perfil</button>
-
-          <hr class="divider">
-
-          <label>Documento de verificación (PDF, JPG o PNG)</label>
-          <input type="file" id="mDocFile" accept=".pdf,image/*">
-          <button class="btn btn-ghost full" id="btnSubirDoc" onclick="subirDocumentoMaestro()">Subir documento a revisión</button>
-          <p class="note" id="docStatusText"></p>
-        </div>
-
-        <div class="card">
-          <h3>2. Mis horarios disponibles</h3>
-          <p style="margin-bottom:14px">Agrega las fechas y horas en las que puedes dar asesoría. Los ocupados se bloquean solos.</p>
-
-          <div class="date-time-grid">
-            <div>
-              <label>Fecha</label>
-              <input type="date" id="hFecha">
-            </div>
-            <div>
-              <label>Hora de inicio</label>
-              <input type="time" id="hHora" step="3600">
-            </div>
-          </div>
-          <button class="btn btn-main full" onclick="agregarHorario()">+ Publicar horario</button>
-
-          <div id="listaHorariosMaestro" style="margin-top:20px"></div>
-        </div>
-      </div>
+  <!-- ESTUDIANTES (maestro) -->
+  <section class="page" id="estudiantes">
+    <div class="wrap">
+      <h2 class="sec-title">Mis estudiantes</h2>
+      <p class="sec-sub">Alumnos que tienen clase contigo.</p>
+      <div id="listaEstudiantes"></div>
     </div>
   </section>
 
@@ -156,8 +150,15 @@
   <section class="page" id="panel-admin">
     <div class="wrap">
       <h2 class="sec-title">Panel de Administración</h2>
-      <p class="sec-sub">Revisa documentos de aspirantes a maestro y activa sus cuentas en la plataforma.</p>
-      <div id="listaAdminMaestros"></div>
+      <p class="sec-sub">Gestiona maestros, usuarios, cursos, materias y reservas.</p>
+      <div class="tabs admin-tabs">
+        <button class="tab on" data-tab="maestros" onclick="adminTab('maestros')">Maestros</button>
+        <button class="tab" data-tab="usuarios" onclick="adminTab('usuarios')">Usuarios</button>
+        <button class="tab" data-tab="cursos" onclick="adminTab('cursos')">Cursos</button>
+        <button class="tab" data-tab="materias" onclick="adminTab('materias')">Materias</button>
+        <button class="tab" data-tab="reservas" onclick="adminTab('reservas')">Reservas</button>
+      </div>
+      <div id="adminBox"></div>
     </div>
   </section>
 
@@ -208,6 +209,11 @@
     </div>
   </div>
 
+  <!-- MODAL CURSO -->
+  <div class="modal" id="cursoModal">
+    <div class="sheet" id="cursoSheet"></div>
+  </div>
+
   <!-- MODAL LOGIN / REGISTRO -->
   <div class="modal" id="loginModal">
     <div class="sheet">
@@ -218,21 +224,31 @@
         <button class="tab" id="tabReg" onclick="switchAuthTab('register')">Crear cuenta</button>
       </div>
 
+      <!-- Paso 1 de registro: nombre y rol -->
       <div id="regFields" style="display:none">
         <label>Nombre completo</label>
         <input id="aName" placeholder="Ej. Emiliano Otero">
         <label>Quiero registrarme como</label>
-        <select id="aRole">
+        <select id="aRole" onchange="mostrarPaso(1)">
           <option value="alumno">Alumno (busco asesorías)</option>
           <option value="maestro">Maestro (quiero dar asesorías)</option>
         </select>
       </div>
 
-      <label>Correo electrónico</label>
-      <input id="aEmail" type="email" placeholder="tu@correo.com">
+      <!-- Correo y contraseña -->
+      <div id="credFields">
+        <label>Correo electrónico</label>
+        <input id="aEmail" type="email" placeholder="tu@correo.com">
+        <label>Contraseña (mínimo 6 caracteres)</label>
+        <input id="aPass" type="password" placeholder="••••••••">
+      </div>
 
-      <label>Contraseña (mínimo 6 caracteres)</label>
-      <input id="aPass" type="password" placeholder="••••••••">
+      <!-- Paso 2 de registro: elegir plan -->
+      <div id="planFields" style="display:none">
+        <label>Elige tu plan</label>
+        <div class="planes" id="planesBox"></div>
+        <button class="btn btn-ghost full" type="button" onclick="volverPaso1()">← Volver</button>
+      </div>
 
       <button class="btn btn-main full" id="btnSubmitAuth" onclick="submitAuth()">Entrar</button>
     </div>
@@ -259,7 +275,10 @@
   <script src="js/auth.js"></script>
   <script src="js/tutores.js"></script>
   <script src="js/reservas.js"></script>
+  <script src="js/cursos.js"></script>
+  <script src="js/perfil.js"></script>
   <script src="js/paneles.js"></script>
+  <script src="js/admin.js"></script>
   <script src="js/encuestas.js"></script>
   <script src="js/app.js"></script>
 </body>
