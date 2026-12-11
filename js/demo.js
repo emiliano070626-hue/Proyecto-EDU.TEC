@@ -162,7 +162,6 @@ async function renderTutors() {
       <h3>${escapeHTML(t.nombre)}</h3>
       <p>${escapeHTML(t.biografia)}</p>
       <div class="online">${t.horarios.length} horario(s) disponible(s)</div>
-      <div class="price">$${escapeHTML(t.tarifa)}<small> / hora</small></div>
       <span class="tag">${escapeHTML(t.materia_nombre)}</span>
       <button class="btn btn-main" style="margin-top:8px" onclick="openBook(${idx})" ${t.horarios.length ? '' : 'disabled'}>
         ${t.horarios.length ? 'Ver horarios y reservar' : 'Sin horarios libres'}
