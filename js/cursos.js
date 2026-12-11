@@ -1,10 +1,9 @@
 let misInscripciones = new Set();
 
 async function cargarInscripciones() {
-  if (state.currentProfile?.rol !== 'alumno') {
-    misInscripciones = new Set();
-    return;
-  }
+  misInscripciones = new Set();
+  if (rolActual() !== 'alumno') return;
+
   const { data } = await sb.from('inscripciones')
     .select('curso_id')
     .eq('alumno_id', state.currentUser.id);
@@ -22,6 +21,8 @@ async function renderCursos() {
     .select('id, titulo, descripcion, materias(nombre)')
     .eq('activo', true)
     .order('id');
+
+  if (error) console.error(error);
 
   if (error || !data?.length) {
     grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Aún no hay cursos disponibles.</div>';
@@ -46,33 +47,37 @@ async function renderCursos() {
 }
 
 async function inscribirse(cursoId) {
-  if (state.currentProfile?.rol !== 'alumno') return toast('Solo los alumnos pueden inscribirse');
+  if (rolActual() !== 'alumno') return toast('Solo los alumnos pueden inscribirse');
 
   const { error } = await sb.from('inscripciones').insert({
     alumno_id: state.currentUser.id,
     curso_id: cursoId
   });
-  if (error && error.code !== '23505') return toast('No se pudo inscribir: ' + error.message);
 
+  if (error && error.code !== '23505') {
+    console.error(error);
+    return toast('No se pudo inscribir: ' + error.message);
+  }
   toast('¡Inscrito! Ya puedes entrar al curso 📚');
   renderCursos();
 }
 
 async function salirDeCurso(cursoId) {
   if (!confirm('¿Seguro que quieres salir de este curso?')) return;
+
   const { error } = await sb.from('inscripciones')
     .delete()
     .eq('alumno_id', state.currentUser.id)
     .eq('curso_id', cursoId);
-  if (error) return toast('No se pudo salir del curso: ' + error.message);
 
+  if (error) return toast('No se pudo salir del curso: ' + error.message);
   toast('Saliste del curso');
   renderMisCursosEn('misCursosClases');
   renderMisCursosEn('perfilCursos');
 }
 
 async function abrirCurso(cursoId) {
-  const puede = misInscripciones.has(cursoId) || state.currentProfile?.rol === 'admin';
+  const puede = misInscripciones.has(cursoId) || rolActual() === 'admin';
   if (!puede) return toast('Inscríbete al curso para ver su contenido 📚');
 
   const sheet = document.getElementById('cursoSheet');
@@ -80,13 +85,14 @@ async function abrirCurso(cursoId) {
   document.getElementById('cursoModal').classList.add('on');
 
   const [cursoRes, lecRes] = await Promise.all([
-    sb.from('cursos').select('titulo, descripcion').eq('id', cursoId).single(),
+    sb.from('cursos').select('titulo, descripcion').eq('id', cursoId).maybeSingle(),
     sb.from('curso_lecciones').select('*').eq('curso_id', cursoId).order('orden')
   ]);
 
   const cierre = `<button class="x" onclick="closeM('cursoModal')">×</button>`;
 
   if (lecRes.error) {
+    console.error(lecRes.error);
     sheet.innerHTML = `${cierre}<p class="sec-sub">No tienes acceso a este contenido.</p>`;
     return;
   }
@@ -103,19 +109,19 @@ async function abrirCurso(cursoId) {
         <div class="lesson">
           <h4>${escapeHTML(l.titulo)}</h4>
           <div class="lesson-body">${escapeHTML(l.cuerpo || '')}</div>
-          ${l.video_url && l.video_url.startsWith('https://')
+          ${l.video_url?.startsWith('https://')
             ? `<a class="join" style="display:inline-block;margin-top:12px" href="${escapeHTML(l.video_url)}" target="_blank" rel="noopener noreferrer">Ver video →</a>`
             : ''}
         </div>`).join('')
       : '<p class="sec-sub">Este curso aún no tiene lecciones.</p>'}`;
 }
 
-// Lista de cursos inscritos (se usa en Mis clases y en Perfil)
+// Lista de cursos inscritos (Mis clases y Perfil)
 async function renderMisCursosEn(containerId) {
   const box = document.getElementById(containerId);
   if (!box) return;
 
-  if (!state.currentUser || state.currentProfile?.rol !== 'alumno') {
+  if (rolActual() !== 'alumno') {
     box.innerHTML = '<p class="sec-sub">Los cursos son para cuentas de estudiante.</p>';
     return;
   }
@@ -128,6 +134,7 @@ async function renderMisCursosEn(containerId) {
     .eq('alumno_id', state.currentUser.id)
     .order('creado_en', { ascending: false });
 
+  if (error) console.error(error);
   const items = (data || []).filter(i => i.cursos);
 
   if (error || !items.length) {

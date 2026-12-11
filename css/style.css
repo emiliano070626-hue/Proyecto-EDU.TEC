@@ -1,7 +1,7 @@
 :root{
-  --navy:#0B1F4B; --navy2:#002060; --purple:#70186D; --violet:#5B2C9F;
-  --blue:#0070C0; --sky:#1E88E5; --pink:#B31166; --lav:#C2A6F7; --gold:#FFC83D;
-  --ink:#0d1330; --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.14);
+  --navy:#0B1F4B; --violet:#5B2C9F; --blue:#0070C0; --sky:#1E88E5;
+  --pink:#B31166; --lav:#C2A6F7; --gold:#FFC83D;
+  --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.14);
   --ok:#42e89a; --warn:#ffb74d; --err:#ff6b81;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -100,19 +100,20 @@ section.page.on{display:block}
 /* tutors */
 .tutor{display:flex;flex-direction:column;gap:10px}
 .avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-family:'Baloo 2';font-size:1.7rem;font-weight:800;color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.avatar.big{width:84px;height:84px;font-size:2.2rem;flex-shrink:0}
 .price{font-family:'Baloo 2';font-size:1.6rem;font-weight:800}
 .price small{font-size:.9rem;color:#b9c4ea;font-weight:600}
 .online{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--ok);font-weight:700}
 .online::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.3}}
 
-/* status pills */
+/* pills */
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:800}
 .pill.ok{background:rgba(66,232,154,.16);color:var(--ok);border:1px solid rgba(66,232,154,.4)}
 .pill.warn{background:rgba(255,183,77,.16);color:var(--warn);border:1px solid rgba(255,183,77,.4)}
 .pill.err{background:rgba(255,107,129,.16);color:var(--err);border:1px solid rgba(255,107,129,.4)}
 
-/* booking chips */
+/* chips */
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .chip{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:700;font-family:inherit;color:#fff;transition:.2s;font-size:.9rem}
 .chip:hover{border-color:var(--lav)}
@@ -129,11 +130,24 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 input:focus,select:focus,textarea:focus{border-color:var(--lav);box-shadow:0 0 0 3px rgba(194,166,247,.25)}
 select option{color:#000}
 .full{width:100%;margin-top:18px}
-.tabs{display:flex;gap:8px;margin:14px 0 6px;background:rgba(0,0,0,.25);padding:5px;border-radius:14px}
+.tabs{display:flex;gap:8px;margin:14px 0 6px;background:rgba(0,0,0,.25);padding:5px;border-radius:14px;flex-wrap:wrap}
 .tab{flex:1;padding:9px;border:0;border-radius:10px;background:transparent;color:#b9c4ea;font-weight:800;font-family:inherit;cursor:pointer;transition:.2s}
 .tab.on{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff}
+.admin-tabs{margin:20px 0}
+.admin-tabs .tab{flex:0 0 auto}
+.sel-inline{width:auto;min-width:130px}
+.mini-form{display:grid;gap:10px;margin-top:12px}
 
-/* rows & classes */
+/* planes (registro alumno) */
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.plan-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;cursor:pointer;transition:.2s}
+.plan-card b{font-family:'Baloo 2';font-size:1.1rem}
+.plan-card span{color:var(--gold);font-weight:800;font-size:.85rem}
+.plan-card small{color:#b9c4ea;font-size:.78rem}
+.plan-card.sel{border-color:var(--lav);background:rgba(194,166,247,.15)}
+@media(max-width:900px){.planes{grid-template-columns:1fr}}
+
+/* rows */
 .row-item{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .date-box{min-width:94px;text-align:center;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,var(--violet),var(--blue))}
 .date-box b{font-family:'Baloo 2';font-size:1.45rem;display:block;line-height:1.1}
@@ -144,6 +158,14 @@ select option{color:#000}
 .row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .join{padding:9px 15px;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:800;text-decoration:none;font-size:.9rem;white-space:nowrap}
 .empty{text-align:center;padding:40px;border:2px dashed var(--line);border-radius:24px;color:#b9c4ea}
+
+/* perfil */
+.perfil-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* cursos */
+.lesson{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.lesson-body{white-space:pre-wrap;color:#d6def7;line-height:1.6;margin-top:8px}
 
 /* survey */
 .survey{max-width:720px;margin:auto;padding:34px;border-radius:28px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px)}
@@ -174,27 +196,3 @@ footer a{color:var(--lav);cursor:pointer;text-decoration:underline}
   nav{display:none;position:absolute;top:70px;left:0;right:0;background:rgba(11,31,75,.97);flex-direction:column;padding:20px;border-bottom:1px solid var(--line);align-items:flex-start}
   nav.open{display:flex}
 }
-
-/* planes en registro */
-.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.plan-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;cursor:pointer;transition:.2s}
-.plan-card b{font-family:'Baloo 2';font-size:1.1rem}
-.plan-card span{color:var(--gold);font-weight:800;font-size:.85rem}
-.plan-card small{color:#b9c4ea;font-size:.78rem}
-.plan-card.sel{border-color:var(--lav);background:rgba(194,166,247,.15)}
-@media(max-width:900px){.planes{grid-template-columns:1fr}}
-
-/* perfil */
-.avatar.big{width:84px;height:84px;font-size:2.2rem;flex-shrink:0}
-.perfil-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-
-/* admin */
-.admin-tabs{margin:20px 0;flex-wrap:wrap}
-.admin-tabs .tab{flex:0 0 auto}
-.sel-inline{width:auto;min-width:150px}
-.mini-form{display:grid;gap:10px;margin-top:12px}
-
-/* cursos */
-.lesson{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
-.lesson-body{white-space:pre-wrap;color:#d6def7;line-height:1.6;margin-top:8px}

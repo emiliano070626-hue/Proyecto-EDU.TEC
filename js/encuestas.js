@@ -39,3 +39,4 @@ function drawQ() {
     <h3 style="font-size:1.55rem;margin-bottom:10px">${escapeHTML(q.q)}</h3>
     ${q.o.map(o => `<button class="opt" onclick="qi++;drawQ()">${escapeHTML(o)}</button>`).join('')}`;
 }
+

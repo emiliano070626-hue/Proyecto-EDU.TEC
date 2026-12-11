@@ -1,33 +1,11 @@
-let regStep = 1;
-let planElegido = 'free';
-
-// Precios y descripciones: completar cuando los definas
 const PLANES = [
   { id: 'free', nombre: 'Free', precio: 'Gratis', desc: 'Por definir' },
-  { id: 'rivers', nombre: 'Rivers', precio: '$129', desc: 'Por definir' },
-  { id: 'reversmax', nombre: 'Reversmax', precio: '$249', desc: 'Por definir' }
+  { id: 'rivers', nombre: 'Rivers', precio: 'Por definir', desc: 'Por definir' },
+  { id: 'reversmax', nombre: 'Reversmax', precio: 'Por definir', desc: 'Por definir' }
 ];
+let planElegido = 'free';
 
-function rolActual() {
-  return state.currentProfile?.rol || 'guest';
-}
-
-function actualizarNav() {
-  const rol = rolActual();
-  document.querySelectorAll('[data-rol]').forEach(el => {
-    const roles = el.dataset.rol.split(' ');
-    el.style.display = (roles.includes('all') || roles.includes(rol)) ? '' : 'none';
-  });
-}
-
-function actualizarUIUsuario() {
-  const btn = document.getElementById('authBtn');
-  btn.textContent = state.currentProfile
-    ? `Salir (${state.currentProfile.nombre.split(' ')[0]})`
-    : 'Entrar';
-  actualizarNav();
-}
-
+// ---------- SESIÓN Y ROLES ----------
 async function cargarSesionUsuario(user) {
   state.currentUser = user;
   const { data, error } = await sb
@@ -40,6 +18,19 @@ async function cargarSesionUsuario(user) {
   state.currentProfile = data || null;
   actualizarUIUsuario();
   return state.currentProfile;
+}
+
+function actualizarUIUsuario() {
+  const btn = document.getElementById('authBtn');
+  btn.textContent = state.currentProfile
+    ? `Salir (${state.currentProfile.nombre.split(' ')[0]})`
+    : 'Entrar';
+
+  const rol = rolActual();
+  document.querySelectorAll('[data-rol]').forEach(el => {
+    const roles = el.dataset.rol.split(' ');
+    el.style.display = roles.includes(rol) ? '' : 'none';
+  });
 }
 
 function handleAuthBtn() {
@@ -56,6 +47,7 @@ async function cerrarSesion() {
   go('inicio');
 }
 
+// ---------- MODAL ----------
 function openAuthModal(mode = 'login') {
   switchAuthTab(mode);
   document.getElementById('loginModal').classList.add('on');
@@ -68,13 +60,13 @@ function switchAuthTab(mode) {
   mostrarPaso(1);
 }
 
-// Solo los alumnos eligen plan. Los maestros los paga la plataforma.
+// Paso 1: nombre/rol (registro), correo y contraseña
+// Paso 2: plan (solo alumnos en registro)
 function esRegistroAlumno() {
   return state.authMode === 'register' && document.getElementById('aRole').value === 'alumno';
 }
 
 function mostrarPaso(paso) {
-  regStep = paso;
   const reg = state.authMode === 'register';
   const pasoPlan = reg && paso === 2 && esRegistroAlumno();
 
@@ -83,25 +75,21 @@ function mostrarPaso(paso) {
   document.getElementById('planFields').style.display = pasoPlan ? 'block' : 'none';
   if (pasoPlan) renderPlanes();
 
-  document.getElementById('btnSubmitAuth').textContent = textoBoton();
+  document.getElementById('btnSubmitAuth').textContent = textoBoton(paso);
 }
 
-function textoBoton() {
+function textoBoton(paso = 1) {
   if (state.authMode === 'login') return 'Entrar';
-  if (regStep === 1 && esRegistroAlumno()) return 'Continuar';
+  if (paso === 1 && esRegistroAlumno()) return 'Continuar';
   return 'Crear cuenta';
-}
-
-function volverPaso1() {
-  mostrarPaso(1);
 }
 
 function renderPlanes() {
   document.getElementById('planesBox').innerHTML = PLANES.map(p => `
     <button type="button" class="plan-card ${p.id === planElegido ? 'sel' : ''}" onclick="elegirPlan('${p.id}')">
-      <b>${p.nombre}</b>
-      <span>${p.precio}</span>
-      <small>${p.desc}</small>
+      <b>${escapeHTML(p.nombre)}</b>
+      <span>${escapeHTML(p.precio)}</span>
+      <small>${escapeHTML(p.desc)}</small>
     </button>`).join('');
 }
 
@@ -110,21 +98,22 @@ function elegirPlan(id) {
   renderPlanes();
 }
 
+// ---------- ENVÍO ----------
 async function submitAuth() {
   const email = document.getElementById('aEmail').value.trim();
   const password = document.getElementById('aPass').value;
   const btn = document.getElementById('btnSubmitAuth');
+  const enPasoPlan = document.getElementById('planFields').style.display === 'block';
 
+  if (state.authMode === 'register' && !enPasoPlan) {
+    if (!document.getElementById('aName').value.trim()) return toast('Escribe tu nombre completo');
+  }
   if (!email || password.length < 6) {
     return toast('Ingresa un correo válido y contraseña de al menos 6 caracteres');
   }
 
-  if (state.authMode === 'register' && !document.getElementById('aName').value.trim()) {
-    return toast('Escribe tu nombre completo');
-  }
-
-  // Alumno en paso 1: pasar a elegir plan
-  if (state.authMode === 'register' && regStep === 1 && esRegistroAlumno()) {
+  // Alumno en registro: primero pasa a elegir plan
+  if (state.authMode === 'register' && !enPasoPlan && esRegistroAlumno()) {
     return mostrarPaso(2);
   }
 
@@ -138,7 +127,7 @@ async function submitAuth() {
     toast(err.message || 'Error de autenticación');
   } finally {
     btn.disabled = false;
-    btn.textContent = textoBoton();
+    btn.textContent = textoBoton(enPasoPlan ? 2 : 1);
   }
 }
 
@@ -155,17 +144,17 @@ async function registrar(email, password) {
   if (error) throw error;
 
   closeM('loginModal');
-  if (!data.session) return toast('Revisa tu correo para confirmar tu cuenta 📩');
 
-  await cargarSesionUsuario(data.user);
-  if (!state.currentProfile) {
-    throw new Error('La cuenta se creó, pero no se encontró el perfil. Revisa el trigger en Supabase.');
+  if (!data.session) {
+    toast('Cuenta creada. Ahora inicia sesión 📩');
+    return;
   }
 
-  toast(rol === 'maestro'
-    ? '¡Cuenta creada! Completa tu perfil de asesor 📋'
-    : '¡Bienvenido a EDU.TEC! 🎉');
-  go(rol === 'maestro' ? 'perfil' : 'asesores');
+  await cargarSesionUsuario(data.user);
+  if (!state.currentProfile) throw new Error('No se encontró tu perfil. Revisa el trigger en Supabase.');
+
+  toast(rol === 'maestro' ? '¡Cuenta creada! Completa tu perfil de asesor 📋' : '¡Bienvenido a EDU.TEC! 🎉');
+  irAInicioDeRol();
 }
 
 async function iniciarSesion(email, password) {
@@ -173,9 +162,7 @@ async function iniciarSesion(email, password) {
   if (error) throw error;
 
   await cargarSesionUsuario(data.user);
-  if (!state.currentProfile) {
-    throw new Error('No encontramos tu perfil. Revisa que exista una fila en la tabla perfiles.');
-  }
+  if (!state.currentProfile) throw new Error('No encontramos tu perfil. Revisa la tabla perfiles en Supabase.');
 
   closeM('loginModal');
   toast(`Hola de nuevo, ${state.currentProfile.nombre.split(' ')[0]} 👋`);

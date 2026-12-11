@@ -5,10 +5,8 @@ async function cargarMaterias() {
   const filtro = document.getElementById('filtroMateria');
   if (filtro) {
     filtro.innerHTML = '<option value="all">Todas las materias</option>' +
-      state.materiasList
-        .filter(m => m.activa)
-        .map(m => `<option value="${m.id}">${escapeHTML(m.nombre)}</option>`)
-        .join('');
+      state.materiasList.filter(m => m.activa)
+        .map(m => `<option value="${m.id}">${escapeHTML(m.nombre)}</option>`).join('');
   }
   renderMaterias();
 }
@@ -26,8 +24,7 @@ function renderMaterias() {
       <h3>${escapeHTML(m.nombre)}</h3>
       <p>${m.activa ? 'Asesorías personalizadas paso a paso para tus ejercicios.' : 'Estamos verificando asesores para abrir esta materia.'}</p>
       <span class="tag">${m.activa ? '● Disponible' : 'Próximamente'}</span>
-    </div>
-  `).join('');
+    </div>`).join('');
 }
 
 function filtrarYVerAsesores(materiaId) {
@@ -53,6 +50,7 @@ async function renderTutors() {
     .eq('verificado', true);
 
   if (error) {
+    console.error(error);
     grid.innerHTML = '<div class="empty">Error al cargar asesores. Intenta recargar.</div>';
     return;
   }
@@ -71,7 +69,7 @@ async function renderTutors() {
       materia_id: info?.materia_id,
       materia_nombre: info?.materias?.nombre || 'Matemáticas',
       biografia: info?.biografia || 'Asesor verificado en EDU.TEC',
-      tarifa: info?.tarifa_hora || 150,
+      tarifa: info?.tarifa_hora ?? 150,
       horarios: libres
     };
   }).filter(t => filtro === 'all' || String(t.materia_id) === filtro);
@@ -80,7 +78,7 @@ async function renderTutors() {
     grid.innerHTML = `
       <div class="empty" style="grid-column:1/-1">
         <div style="font-size:2.6rem">🎓</div>
-        <p style="margin-top:8px">Aún no hay maestros verificados disponibles en esta materia.</p>
+        <p style="margin-top:8px">Aún no hay maestros verificados en esta materia.</p>
       </div>`;
     return;
   }
@@ -97,6 +95,5 @@ async function renderTutors() {
       <button class="btn btn-main" style="margin-top:8px" onclick="openBook(${idx})" ${t.horarios.length === 0 ? 'disabled' : ''}>
         ${t.horarios.length > 0 ? 'Ver horarios y reservar' : 'Sin horarios libres'}
       </button>
-    </div>
-  `).join('');
+    </div>`).join('');
 }

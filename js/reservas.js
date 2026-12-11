@@ -3,19 +3,16 @@ function openBook(idx) {
     toast('Inicia sesión como alumno para reservar 🔐');
     return openAuthModal('login');
   }
-  if (state.currentProfile?.rol !== 'alumno') {
-    return toast('Solo las cuentas de Alumno pueden reservar clases');
-  }
+  if (rolActual() !== 'alumno') return toast('Solo las cuentas de alumno pueden reservar');
 
   state.selectedTutor = state.tutorsCache[idx];
   state.selectedHorarioId = null;
 
   document.getElementById('bkTitle').textContent = 'Reservar con ' + state.selectedTutor.nombre;
   document.getElementById('bkSub').textContent = `${state.selectedTutor.materia_nombre} · $${state.selectedTutor.tarifa} MXN / hora`;
-
   document.getElementById('bkSlots').innerHTML = state.selectedTutor.horarios.map(h => `
     <button class="chip" onclick="selectSlot(this, ${h.id})">
-      ${formatearFecha(h.fecha)} · ${escapeHTML(h.hora.slice(0, 5))}
+      ${escapeHTML(formatearFecha(h.fecha))} · ${escapeHTML(h.hora.slice(0, 5))}
     </button>`).join('');
 
   document.getElementById('bookModal').classList.add('on');
@@ -48,10 +45,13 @@ async function confirmBook() {
   btn.disabled = false;
   btn.textContent = 'Confirmar reserva';
 
-  if (error) return toast('Ese horario ya fue tomado o hubo un error. Elige otro.');
+  if (error) {
+    console.error(error);
+    return toast('Ese horario ya fue tomado o hubo un error. Elige otro.');
+  }
 
   closeM('bookModal');
-  toast('¡Clase reservada y guardada! 🎉');
+  toast('¡Clase reservada! 🎉');
   await renderTutors();
   go('clases');
 }
@@ -70,36 +70,35 @@ async function renderClasses() {
     .from('reservas')
     .select(`
       id, sala_jitsi, estado, creado_en,
-      alumno:perfiles!reservas_alumno_id_fkey(nombre),
       maestro:perfiles!reservas_maestro_id_fkey(nombre),
       materias(nombre),
       horarios(fecha, hora)
     `)
+    .eq('alumno_id', state.currentUser.id)
     .order('creado_en', { ascending: false });
+
+  if (error) console.error(error);
 
   if (error || !data?.length) {
     box.innerHTML = `<div class="empty"><div style="font-size:2.8rem">📭</div>
       <p style="margin-top:8px">Aún no tienes clases programadas.</p></div>`;
   } else {
     box.innerHTML = data.map(r => {
-      const fecha = r.horarios?.fecha ? formatearFecha(r.horarios.fecha) : 'Fecha';
-      const hora = r.horarios?.hora ? r.horarios.hora.slice(0, 5) : '--:--';
-      const contraparte = state.currentProfile?.rol === 'maestro'
-        ? `Alumno: ${escapeHTML(r.alumno?.nombre || 'Estudiante')}`
-        : `Asesor: ${escapeHTML(r.maestro?.nombre || 'Tutor')}`;
-      const esActiva = r.estado === 'confirmada' || r.estado === 'pendiente';
-      const salaSegura = r.sala_jitsi && r.sala_jitsi.startsWith('https://') ? r.sala_jitsi : '#';
-
+      const activa = r.estado === 'confirmada' || r.estado === 'pendiente';
+      const sala = r.sala_jitsi?.startsWith('https://') ? r.sala_jitsi : '#';
       return `
         <div class="row-item">
-          <div class="date-box"><span>${escapeHTML(fecha)}</span><b>${escapeHTML(hora)}</b></div>
+          <div class="date-box">
+            <span>${escapeHTML(formatearFecha(r.horarios?.fecha))}</span>
+            <b>${escapeHTML((r.horarios?.hora || '--:--').slice(0, 5))}</b>
+          </div>
           <div class="row-info">
-            <h4>${escapeHTML(r.materias?.nombre || 'Asesoría')} · <span class="pill ${esActiva ? 'ok' : 'err'}">${escapeHTML(r.estado)}</span></h4>
-            <p>${contraparte}</p>
+            <h4>${escapeHTML(r.materias?.nombre || 'Asesoría')} · <span class="pill ${activa ? 'ok' : 'err'}">${escapeHTML(r.estado)}</span></h4>
+            <p>Asesor: ${escapeHTML(r.maestro?.nombre || 'Tutor')}</p>
           </div>
           <div class="row-actions">
-            ${esActiva ? `<a class="join" href="${escapeHTML(salaSegura)}" target="_blank" rel="noopener noreferrer">Entrar a sala →</a>` : ''}
-            ${esActiva ? `<button class="btn btn-sm btn-danger" onclick="cancelarReserva(${r.id})">Cancelar</button>` : ''}
+            ${activa ? `<a class="join" href="${escapeHTML(sala)}" target="_blank" rel="noopener noreferrer">Entrar a sala →</a>` : ''}
+            ${activa ? `<button class="btn btn-sm btn-danger" onclick="cancelarReserva(${r.id})">Cancelar</button>` : ''}
           </div>
         </div>`;
     }).join('');
@@ -114,6 +113,6 @@ async function cancelarReserva(reservaId) {
   const { error } = await sb.from('reservas').update({ estado: 'cancelada' }).eq('id', reservaId);
   if (error) return toast('No se pudo cancelar: ' + error.message);
 
-  toast('Reserva cancelada y horario liberado');
+  toast('Reserva cancelada');
   renderClasses();
 }

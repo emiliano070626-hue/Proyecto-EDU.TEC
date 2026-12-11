@@ -1,11 +1,8 @@
-
-const TODOS = ['guest', 'alumno', 'maestro', 'admin'];
-
-// Qué roles pueden entrar a cada sección
+// Qué roles pueden abrir cada sección
 const PAGINAS = {
-  inicio: TODOS,
-  encuesta: TODOS,
-  mercado: TODOS,
+  inicio: ['guest', 'alumno', 'maestro', 'admin'],
+  encuesta: ['guest', 'alumno', 'maestro', 'admin'],
+  mercado: ['guest', 'alumno', 'maestro', 'admin'],
   materias: ['alumno', 'admin'],
   asesores: ['alumno', 'admin'],
   clases: ['alumno', 'admin'],
@@ -22,10 +19,9 @@ function toggleMenu() {
 
 function go(p) {
   const rol = rolActual();
+
   if (!(PAGINAS[p] || []).includes(rol)) {
-    toast(rol === 'guest'
-      ? 'Inicia sesión para ver esta sección 🔐'
-      : 'Tu cuenta no tiene acceso a esta sección');
+    toast(rol === 'guest' ? 'Inicia sesión para ver esta sección 🔐' : 'Tu cuenta no tiene acceso a esta sección');
     p = 'inicio';
   }
 
@@ -63,9 +59,9 @@ async function init() {
   if (session?.user) await cargarSesionUsuario(session.user);
   else actualizarUIUsuario();
 
-  sb.auth.onAuthStateChange(async (_event, session) => {
-    if (session?.user) {
-      await cargarSesionUsuario(session.user);
+  sb.auth.onAuthStateChange(async (_event, sess) => {
+    if (sess?.user) {
+      await cargarSesionUsuario(sess.user);
     } else {
       state.currentUser = null;
       state.currentProfile = null;

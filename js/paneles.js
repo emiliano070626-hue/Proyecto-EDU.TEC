@@ -21,12 +21,14 @@ async function agregarHorario() {
 
 async function cargarHorariosMaestro() {
   const box = document.getElementById('listaHorariosMaestro');
-  const { data } = await sb
+  const { data, error } = await sb
     .from('horarios')
     .select('*')
     .eq('maestro_id', state.currentUser.id)
     .order('fecha', { ascending: true })
     .order('hora', { ascending: true });
+
+  if (error) console.error(error);
 
   if (!data?.length) {
     box.innerHTML = '<p style="color:#b9c4ea;font-size:.9rem">Aún no has publicado horarios.</p>';
@@ -67,6 +69,8 @@ async function cargarEstudiantes() {
     .neq('estado', 'cancelada')
     .order('creado_en', { ascending: false });
 
+  if (error) console.error(error);
+
   if (error || !data?.length) {
     box.innerHTML = `<div class="empty"><div style="font-size:2.6rem">👩‍🎓</div>
       <p style="margin-top:8px">Aún no tienes estudiantes con clase programada.</p></div>`;
@@ -75,10 +79,13 @@ async function cargarEstudiantes() {
 
   box.innerHTML = data.map(r => {
     const activa = r.estado === 'confirmada' || r.estado === 'pendiente';
-    const sala = r.sala_jitsi && r.sala_jitsi.startsWith('https://') ? r.sala_jitsi : '#';
+    const sala = r.sala_jitsi?.startsWith('https://') ? r.sala_jitsi : '#';
     return `
       <div class="row-item">
-        <div class="date-box"><span>${escapeHTML(formatearFecha(r.horarios?.fecha))}</span><b>${escapeHTML((r.horarios?.hora || '--:--').slice(0, 5))}</b></div>
+        <div class="date-box">
+          <span>${escapeHTML(formatearFecha(r.horarios?.fecha))}</span>
+          <b>${escapeHTML((r.horarios?.hora || '--:--').slice(0, 5))}</b>
+        </div>
         <div class="row-info">
           <h4>${escapeHTML(r.alumno?.nombre || 'Estudiante')} · <span class="pill ${activa ? 'ok' : 'err'}">${escapeHTML(r.estado)}</span></h4>
           <p>${escapeHTML(r.materias?.nombre || 'Matemáticas')} · ${escapeHTML(r.alumno?.correo || '')}</p>
