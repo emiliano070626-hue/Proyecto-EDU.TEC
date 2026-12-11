@@ -3,19 +3,12 @@ async function cargarMaterias() {
   state.materiasList = data || [];
 
   const filtro = document.getElementById('filtroMateria');
-  const mMat = document.getElementById('mMateria');
-
   if (filtro) {
     filtro.innerHTML = '<option value="all">Todas las materias</option>' +
       state.materiasList
         .filter(m => m.activa)
         .map(m => `<option value="${m.id}">${escapeHTML(m.nombre)}</option>`)
         .join('');
-  }
-  if (mMat) {
-    mMat.innerHTML = state.materiasList
-      .map(m => `<option value="${m.id}">${escapeHTML(m.nombre)}${m.activa ? '' : ' (Próximamente)'}</option>`)
-      .join('');
   }
   renderMaterias();
 }
@@ -87,8 +80,7 @@ async function renderTutors() {
     grid.innerHTML = `
       <div class="empty" style="grid-column:1/-1">
         <div style="font-size:2.6rem">🎓</div>
-        <p style="margin-top:8px">Aún no hay maestros verificados en esta materia.<br>
-        <small>Si eres asesor, crea tu cuenta como Maestro y sube tu constancia para aparecer aquí.</small></p>
+        <p style="margin-top:8px">Aún no hay maestros verificados disponibles en esta materia.</p>
       </div>`;
     return;
   }
