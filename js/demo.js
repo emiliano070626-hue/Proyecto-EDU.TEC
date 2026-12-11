@@ -36,7 +36,7 @@ const DEMO = {
   tutores: [
     {
       id: 'demo-t1', nombre: 'Ana Sofía R.', materia_id: 1, materia_nombre: 'Matemáticas',
-      biografia: 'Especialista en álgebra y funciones. 4 años de experiencia.', tarifa: 150,
+      biografia: 'Especialista en álgebra y funciones. 4 años de experiencia.', 
       horarios: [
         { id: 101, fecha: '2026-12-14', hora: '16:00:00', ocupado: false },
         { id: 102, fecha: '2026-12-15', hora: '18:00:00', ocupado: false }
@@ -44,7 +44,7 @@ const DEMO = {
     },
     {
       id: 'demo-t2', nombre: 'Carlos M.', materia_id: 1, materia_nombre: 'Matemáticas',
-      biografia: 'Trigonometría y cálculo. Explica con dibujos en la pizarra.', tarifa: 170,
+      biografia: 'Trigonometría y cálculo. Explica con dibujos en la pizarra.', 
       horarios: [
         { id: 103, fecha: '2026-12-16', hora: '19:00:00', ocupado: false }
       ]

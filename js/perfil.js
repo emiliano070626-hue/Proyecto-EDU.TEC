@@ -56,7 +56,7 @@ async function renderPerfilMaestro() {
   const cont = document.getElementById('perfilExtra');
   const { data: info, error } = await sb
     .from('maestros_info')
-    .select('*')
+    .select('materia_id')
     .eq('maestro_id', state.currentUser.id)
     .maybeSingle();
 
@@ -73,10 +73,9 @@ async function renderPerfilMaestro() {
         <h3>Datos de asesor</h3>
         <label>Materia que impartes</label>
         <select id="pMateria">${opciones}</select>
-        <label>Tarifa por hora ($ MXN)</label>
-        <input id="pTarifa" type="number" min="0" step="10" value="${escapeHTML(info?.tarifa_hora ?? 150)}">
         <label>Biografía corta</label>
-        <textarea id="pBio" rows="3">${escapeHTML(info?.biografia || '')}</textarea>
+        <textarea id="pBio" rows="3">${escapeHTML(state.currentProfile.biografia || '')}</textarea>
+        <p class="note">La tarifa la define EDU.TEC al contratarte.</p>
         <button class="btn btn-main full" onclick="guardarPerfilMaestro()">Guardar datos</button>
       </div>
 
@@ -90,6 +89,19 @@ async function renderPerfilMaestro() {
           : 'Aún no has subido ningún documento.'}</p>
       </div>
     </div>`;
+}
+
+async function guardarPerfilMaestro() {
+  const materia_id = Number(document.getElementById('pMateria').value);
+  const biografia = document.getElementById('pBio').value.trim();
+
+  const { error } = await sb
+    .from('maestros_info')
+    .update({ materia_id, biografia })
+    .eq('maestro_id', state.currentUser.id);
+
+  if (error) return toast('Error al guardar: ' + error.message);
+  toast('Datos de asesor actualizados ✅');
 }
 
 async function guardarPerfilMaestro() {

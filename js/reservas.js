@@ -9,7 +9,7 @@ function openBook(idx) {
   state.selectedHorarioId = null;
 
   document.getElementById('bkTitle').textContent = 'Reservar con ' + state.selectedTutor.nombre;
-  document.getElementById('bkSub').textContent = `${state.selectedTutor.materia_nombre} · $${state.selectedTutor.tarifa} MXN / hora`;
+    document.getElementById('bkSub').textContent = state.selectedTutor.materia_nombre;
   document.getElementById('bkSlots').innerHTML = state.selectedTutor.horarios.map(h => `
     <button class="chip" onclick="selectSlot(this, ${h.id})">
       ${escapeHTML(formatearFecha(h.fecha))} · ${escapeHTML(h.hora.slice(0, 5))}
