@@ -196,3 +196,5 @@ footer a{color:var(--lav);cursor:pointer;text-decoration:underline}
   nav{display:none;position:absolute;top:70px;left:0;right:0;background:rgba(11,31,75,.97);flex-direction:column;padding:20px;border-bottom:1px solid var(--line);align-items:flex-start}
   nav.open{display:flex}
 }
+.demo-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.demo-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}

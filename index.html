@@ -212,7 +212,7 @@
     <div class="sheet" id="cursoSheet"></div>
   </div>
 
-  <!-- MODAL LOGIN / REGISTRO -->
+    <!-- MODAL LOGIN / REGISTRO -->
   <div class="modal" id="loginModal">
     <div class="sheet">
       <button class="x" onclick="closeM('loginModal')">×</button>
@@ -222,7 +222,6 @@
         <button class="tab" id="tabReg" onclick="switchAuthTab('register')">Crear cuenta</button>
       </div>
 
-      <!-- Paso 1 de registro: nombre y rol -->
       <div id="regFields" style="display:none">
         <label>Nombre completo</label>
         <input id="aName" placeholder="Ej. Emiliano Otero">
@@ -233,7 +232,6 @@
         </select>
       </div>
 
-      <!-- Correo y contraseña -->
       <div id="credFields">
         <label>Correo electrónico</label>
         <input id="aEmail" type="email" placeholder="tu@correo.com">
@@ -241,7 +239,6 @@
         <input id="aPass" type="password" placeholder="••••••••">
       </div>
 
-      <!-- Paso 2 (solo alumnos): elegir plan -->
       <div id="planFields" style="display:none">
         <label>Elige tu plan</label>
         <div class="planes" id="planesBox"></div>
@@ -249,9 +246,17 @@
       </div>
 
       <button class="btn btn-main full" id="btnSubmitAuth" onclick="submitAuth()">Entrar</button>
+
+      <div class="demo-box">
+        <p class="note">Modo demo temporal (sin base de datos):</p>
+        <div class="demo-btns">
+          <button class="btn btn-ghost" type="button" onclick="entrarModoDemo('alumno')">Demo alumno</button>
+          <button class="btn btn-ghost" type="button" onclick="entrarModoDemo('maestro')">Demo maestro</button>
+        </div>
+      </div>
     </div>
   </div>
-
+  
   <!-- MODAL PRIVACIDAD -->
   <div class="modal" id="privModal">
     <div class="sheet">
@@ -278,6 +283,7 @@
   <script src="js/paneles.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/encuestas.js"></script>
+  <script src="js/demo.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
