@@ -1,7 +1,7 @@
 const PLANES = [
-  { id: 'free', nombre: 'Free', precio: 'Gratis', desc: 'Por definir' },
-  { id: 'rivers', nombre: 'Rivers', precio: 'Por definir', desc: 'Por definir' },
-  { id: 'reversmax', nombre: 'Reversmax', precio: 'Por definir', desc: 'Por definir' }
+  { id: 'free', nombre: 'Free', precio: 'Gratis' },
+  { id: 'rivers', nombre: 'Rivers', precio: '$149' },
+  { id: 'reversmax', nombre: 'Reversmax', precio: '$249' }
 ];
 let planElegido = 'free';
 

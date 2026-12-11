@@ -69,7 +69,6 @@ async function renderTutors() {
       materia_id: info?.materia_id,
       materia_nombre: info?.materias?.nombre || 'Matemáticas',
       biografia: info?.biografia || 'Asesor verificado en EDU.TEC',
-      tarifa: info?.tarifa_hora ?? 150,
       horarios: libres
     };
   }).filter(t => filtro === 'all' || String(t.materia_id) === filtro);
